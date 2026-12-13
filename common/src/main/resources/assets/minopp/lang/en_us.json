@@ -1,5 +1,7 @@
 {
   "block.minopp.mino_table": "Mino++ Table",
+  "block.minopp.mino_table_2": "Mino++ Table (2x2)",
+  "block.minopp.mino_table_1": "Mino++ Table (1x1)",
   "item.minopp.hand_cards": "Mino++ Hand Cards",
   "item.minopp.coupon": "Coupon",
   "item.minopp.coupon.description": "Share with your friends.",

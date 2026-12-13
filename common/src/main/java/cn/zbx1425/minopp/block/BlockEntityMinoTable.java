@@ -110,14 +110,51 @@ public class BlockEntityMinoTable extends BlockEntity {
 
     public static final List<HandSwapAnimation> activeAnimations = new ArrayList<>();
 
-    public static Vec3 getSeatLocalPos(Direction dir) {
+    /** Table side length (Kiyamet: 1, 2 or 3). */
+    public int size() {
+        return getBlockState().getBlock() instanceof BlockMinoTable t ? t.size : 3;
+    }
+
+    public static Vec3 getSeatLocalPos(Direction dir, int size) {
+        double c = size / 2.0;
         return switch (dir) {
-            case NORTH -> new Vec3(1.5, 0.94, 0);
-            case SOUTH -> new Vec3(1.5, 0.94, 3);
-            case WEST -> new Vec3(0, 0.94, 1.5);
-            case EAST -> new Vec3(3, 0.94, 1.5);
-            default -> new Vec3(1.5, 0.94, 1.5);
+            case NORTH -> new Vec3(c, 0.94, 0);
+            case SOUTH -> new Vec3(c, 0.94, size);
+            case WEST -> new Vec3(0, 0.94, c);
+            case EAST -> new Vec3(size, 0.94, c);
+            default -> new Vec3(c, 0.94, c);
         };
+    }
+
+    public Vec3 getSeatLocalPos(Direction dir) {
+        return getSeatLocalPos(dir, size());
+    }
+
+    /** Card scale relative to the 3x3 table: small tables draw smaller cards. */
+    public static float cardScale(int size) {
+        return size >= 3 ? 1f : size == 2 ? 0.7f : 0.45f;
+    }
+
+    /** Face-down deck: original sits on the core block (0.5, 0.5); on a 1x1 it moves to a corner beside the discard pile. */
+    public static Vec3 deckPos(int size) {
+        double d = size == 1 ? 0.27 : 0.5;
+        return new Vec3(d, 0.94, d);
+    }
+
+    public static float deckScale(int size) {
+        return 0.5f * cardScale(size);
+    }
+
+    /** Discard pile: table centre; on a 1x1 shifted away from the deck. */
+    public static Vec3 discardPos(int size) {
+        double c = size == 1 ? 0.64 : size / 2.0;
+        return new Vec3(c, 0.94, c);
+    }
+
+    /** Block at (or next to) the table centre. */
+    public BlockPos centerBlock() {
+        int o = (size() - 1) / 2;
+        return getBlockPos().offset(o, 0, o);
     }
 
     public BlockEntityMinoTable(BlockPos blockPos, BlockState blockState) {
@@ -326,7 +363,7 @@ public class BlockEntityMinoTable extends BlockEntity {
 
     public void joinPlayerToTable(CardPlayer cardPlayer, Vec3 playerPos) {
         if (game != null) return;
-        Vec3 centerPos = Vec3.atCenterOf(getBlockPos().offset(1, 0, 1));
+        Vec3 centerPos = Vec3.atLowerCornerOf(getBlockPos()).add(size() / 2.0, 0.5, size() / 2.0);
         Vec3 playerOffset = playerPos.subtract(centerPos.x, centerPos.y, centerPos.z);
         Direction playerDirection = Direction.fromYRot(Mth.atan2(playerOffset.z, playerOffset.x) * 180 / Math.PI - 90);
         for (Direction checkDir : players.keySet()) {
@@ -344,7 +381,7 @@ public class BlockEntityMinoTable extends BlockEntity {
         List<CardPlayer> playerList = getPlayersList();
         if (playerList.size() < 2) return;
 
-        AABB searchArea = AABB.ofSize(Vec3.atLowerCornerWithOffset(getBlockPos(), 1, 1, 1), PLAYER_RANGE, PLAYER_RANGE, PLAYER_RANGE);
+        AABB searchArea = AABB.ofSize(Vec3.atLowerCornerOf(getBlockPos()).add(size() / 2.0, 1, size() / 2.0), PLAYER_RANGE, PLAYER_RANGE, PLAYER_RANGE);
         for (CardPlayer cardPlayer : playerList) {
             boolean playerFound = false;
             for (Entity entity : level.getEntities(null, searchArea)) {
@@ -452,7 +489,7 @@ public class BlockEntityMinoTable extends BlockEntity {
             }
             if (!result.effects.isEmpty()) {
                 MinecraftServer server = ((ServerLevel)level).getServer();
-                BlockPos tableCenterPos = getBlockPos().offset(1, 0, 1);
+                BlockPos tableCenterPos = centerBlock();
                 for (EffectEvent effect : result.effects) {
                     effect.summonServer((ServerLevel) level, tableCenterPos, this);
                 }
@@ -490,7 +527,7 @@ public class BlockEntityMinoTable extends BlockEntity {
     public void sendSeatActionTakenToAll() {
         for (CardPlayer player : getPlayersList()) {
             Player mcPlayer = level.getPlayerByUUID(player.uuid);
-            BlockPos tableCenterPos = getBlockPos().offset(1, 0, 1);
+            BlockPos tableCenterPos = centerBlock();
             List<EffectEvent> events = List.of(new SeatActionTakenEffectEvent());
             if (mcPlayer != null) {
                 S2CEffectListPacket.sendS2C((ServerPlayer) mcPlayer, events, tableCenterPos, true);

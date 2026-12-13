@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minopp:mino_table_2"
+    }
+  ],
+  "result": {
+    "item": "minopp:mino_table_1"
+  }
+}

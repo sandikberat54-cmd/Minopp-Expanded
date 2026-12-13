@@ -67,13 +67,13 @@ public class Card implements Comparable<Card> {
     }
 
     public Component getDisplayName() {
-        return Component.translatable("game.minopp.card.suit." + suit.name().toLowerCase())
-                .append(" ").append(Component.translatable("game.minopp.card.family." + family.name().toLowerCase(),
+        return Component.translatable("game.minopp.card.suit." + suit.name().toLowerCase(java.util.Locale.ROOT))
+                .append(" ").append(Component.translatable("game.minopp.card.family." + family.name().toLowerCase(java.util.Locale.ROOT),
                         family == Family.DRAW ? -number : (suit == Suit.WILD ? "" : number)));
     }
 
     public Component getCardFaceName() {
-        return Component.translatable("game.minopp.card.family." + family.name().toLowerCase(),
+        return Component.translatable("game.minopp.card.family." + family.name().toLowerCase(java.util.Locale.ROOT),
                         family == Family.DRAW ? -number : (suit == Suit.WILD ? "" : number));
     }
 

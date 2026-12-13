@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.Set;
 
 public class SeatPoiManager {
-    private static final Set<BlockState> MINO_TABLE = ImmutableList.of(Mino.BLOCK_MINO_TABLE.get())
+    private static final Set<BlockState> MINO_TABLE = ImmutableList.of(Mino.BLOCK_MINO_TABLE.get(), Mino.BLOCK_MINO_TABLE_2.get(), Mino.BLOCK_MINO_TABLE_1.get())
             .stream().flatMap(block -> block.getStateDefinition().getPossibleStates().stream())
             .collect(ImmutableSet.toImmutableSet());
 

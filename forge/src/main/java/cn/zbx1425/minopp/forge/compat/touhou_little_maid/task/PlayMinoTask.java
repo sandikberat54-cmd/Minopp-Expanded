@@ -38,7 +38,7 @@ public class PlayMinoTask extends MaidCheckRateTask {
         maid.getBrain().getMemory(MemoryTypeRegister.TARGET_POS.get()).ifPresent(targetPos -> {
             BlockPos tablePos = targetPos.currentBlockPosition();
             BlockState tableState = level.getBlockState(tablePos);
-            if (tableState.is(Mino.BLOCK_MINO_TABLE.get())) {
+            if (cn.zbx1425.minopp.block.BlockMinoTable.isTable(tableState)) {
                 BlockPos corePos = BlockMinoTable.getCore(tableState, tablePos);
                 BlockEntity blockEntity = level.getBlockEntity(corePos);
                 if (blockEntity instanceof BlockEntityMinoTable tableEntity) {

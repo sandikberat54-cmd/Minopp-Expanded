@@ -50,7 +50,7 @@ public class ItemHandCards extends GroupedItem {
         BlockPos tablePos = ItemDataUtils.getBlockPos(player.getMainHandItem());
         if (tablePos == null) return null;
         BlockState blockState = player.level().getBlockState(tablePos);
-        if (!blockState.is(Mino.BLOCK_MINO_TABLE.get())) return null;
+        if (!BlockMinoTable.isTable(blockState)) return null;
         return BlockMinoTable.getCore(blockState, tablePos);
     }
 

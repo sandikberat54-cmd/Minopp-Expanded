@@ -23,8 +23,8 @@ public class ServerPlatformImpl {
         return true;
     }
 
-    public static <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(ServerPlatform.BlockEntitySupplier<T> supplier, Block block) {
-        return BlockEntityType.Builder.of(supplier::supplier, block).build(null);
+    public static <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(ServerPlatform.BlockEntitySupplier<T> supplier, Block... blocks) {
+        return BlockEntityType.Builder.of(supplier::supplier, blocks).build(null);
     }
 
     public static void registerPacket(ResourceLocation resourceLocation) {

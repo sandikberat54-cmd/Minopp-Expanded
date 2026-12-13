@@ -1,5 +1,6 @@
 package cn.zbx1425.minopp.render;
 
+import net.minecraft.world.phys.Vec3;
 import cn.zbx1425.minopp.Mino;
 import cn.zbx1425.minopp.block.BlockEntityMinoTable;
 import cn.zbx1425.minopp.game.Card;
@@ -50,8 +51,11 @@ public class BlockEntityMinoTableRenderer implements BlockEntityRenderer<BlockEn
 
         // Draw deck pile (face-down cards stacked at core +0.5)
             poseStack.pushPose();
-            poseStack.translate(0.5, 0.94, 0.5);
-            poseStack.scale(0.5f, 0.4f, 0.5f);
+            int size = blockEntity.size();  // Kiyamet: smaller tables draw smaller piles
+            Vec3 deckAt = BlockEntityMinoTable.deckPos(size);
+            float tableScale = BlockEntityMinoTable.cardScale(size);
+            poseStack.translate(deckAt.x, deckAt.y, deckAt.z);
+            poseStack.scale(0.5f * tableScale, 0.4f * tableScale, 0.5f * tableScale);
         poseStack.mulPose(Axis.XP.rotation(-(float)Math.PI / 2));
             Random deckRandom = new Random(1);
             for (int ci = 0; ci < Math.ceil(blockEntity.game.deck.size() / 5f); ci++) {
@@ -64,8 +68,9 @@ public class BlockEntityMinoTableRenderer implements BlockEntityRenderer<BlockEn
             poseStack.popPose();
         // Draw discard pile (face-up cards stacked in center)
             poseStack.pushPose();
-            poseStack.translate(1.5, 0.94, 1.5);
-            poseStack.scale(0.3f, 0.3f, 0.3f);
+            Vec3 discardAt = BlockEntityMinoTable.discardPos(size);
+            poseStack.translate(discardAt.x, discardAt.y, discardAt.z);
+            poseStack.scale(0.3f * tableScale, 0.3f * tableScale, 0.3f * tableScale);
             poseStack.mulPose(Axis.XP.rotation(-(float) Math.PI / 2));
         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutout(Mino.id("textures/gui/deck.png")));
             Random discardRandom = new Random(1);
@@ -157,7 +162,7 @@ public class BlockEntityMinoTableRenderer implements BlockEntityRenderer<BlockEn
                             float g = Minecraft.getInstance().options.getBackgroundOpacity(0.25F);
                             int k = (int) (g * 255.0F) << 24;
                             Component component = (card.suit == Card.Suit.WILD)
-                        ? card.getDisplayName().copy().append(Component.translatable("game.minopp.card.suit." + card.getEquivSuit().name().toLowerCase()))
+                        ? card.getDisplayName().copy().append(Component.translatable("game.minopp.card.suit." + card.getEquivSuit().name().toLowerCase(java.util.Locale.ROOT)))
                                             : card.getDisplayName();
                             float h = (float) (-font.width(component) / 2);
                 font.drawInBatch(component, h, 0, 553648127, false, matrix4f, multiBufferSource, Font.DisplayMode.SEE_THROUGH, k, LightTexture.FULL_BRIGHT);
@@ -183,7 +188,7 @@ public class BlockEntityMinoTableRenderer implements BlockEntityRenderer<BlockEn
                     double cz = Mth.lerp(cardT, anim.fromPos.z, anim.toPos.z);
                     poseStack.pushPose();
                     poseStack.translate(cx, cy, cz);
-                    poseStack.scale(0.5f, 0.5f, 0.5f);
+                    poseStack.scale(0.5f * tableScale, 0.5f * tableScale, 0.5f * tableScale);
                     poseStack.mulPose(Axis.YP.rotation(-yaw + (float) Math.PI / 2));
                     poseStack.mulPose(Axis.XP.rotation(-(float) Math.PI / 2));
                     poseStack.translate(0, 0, ci * (1f / 48f));

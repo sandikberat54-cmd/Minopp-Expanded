@@ -39,9 +39,12 @@ public final class Mino {
         return new ResourceLocation(MOD_ID, path);
     }
 
-    public static final RegistryObject<Block> BLOCK_MINO_TABLE = new RegistryObject<>(BlockMinoTable::new);
+    public static final RegistryObject<Block> BLOCK_MINO_TABLE = new RegistryObject<>(() -> new BlockMinoTable(3));
+    // Kiyamet: smaller tables (2x2, 1x1) share the same game and block entity
+    public static final RegistryObject<Block> BLOCK_MINO_TABLE_2 = new RegistryObject<>(() -> new BlockMinoTable(2));
+    public static final RegistryObject<Block> BLOCK_MINO_TABLE_1 = new RegistryObject<>(() -> new BlockMinoTable(1));
     public static final RegistryObject<BlockEntityType<BlockEntityMinoTable>> BLOCK_ENTITY_TYPE_MINO_TABLE = new RegistryObject<>(() ->
-            ServerPlatform.createBlockEntityType(BlockEntityMinoTable::new, BLOCK_MINO_TABLE.get()));
+            ServerPlatform.createBlockEntityType(BlockEntityMinoTable::new, BLOCK_MINO_TABLE.get(), BLOCK_MINO_TABLE_2.get(), BLOCK_MINO_TABLE_1.get()));
 
     public static final RegistryObject<GroupedItem> ITEM_HAND_CARDS = new RegistryObject<>(ItemHandCards::new);
 
@@ -55,6 +58,8 @@ public final class Mino {
 
     public static void init(RegistriesWrapper registries) {
         registries.registerBlockAndItem("mino_table", BLOCK_MINO_TABLE, ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation("functional_blocks")));
+        registries.registerBlockAndItem("mino_table_2", BLOCK_MINO_TABLE_2, ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation("functional_blocks")));
+        registries.registerBlockAndItem("mino_table_1", BLOCK_MINO_TABLE_1, ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation("functional_blocks")));
         registries.registerBlockEntityType("mino_table", BLOCK_ENTITY_TYPE_MINO_TABLE);
         registries.registerItem("hand_cards", ITEM_HAND_CARDS);
         registries.registerItem("hand_cards_model_placeholder", ITEM_HAND_CARDS_MODEL_PLACEHOLDER);
@@ -68,7 +73,7 @@ public final class Mino {
     }
 
     public static boolean onServerChatMessage(String rawText, ServerPlayer sender) {
-        String normalized = rawText.toLowerCase().replace(" ", "")
+        String normalized = rawText.toLowerCase(java.util.Locale.ROOT).replace(" ", "")
                 .replace("!", "").replace("！", "");
         if (normalized.equals("mino") || normalized.equals("uno") || normalized.equals("minopp")) {
             BlockPos gamePos = ItemHandCards.getHandCardGamePos(sender);

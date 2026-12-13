@@ -41,7 +41,7 @@ public class WildSelectionScreen extends Screen {
 
         for (Card.Suit suit : Card.Suit.values()) {
             if (suit == Card.Suit.WILD) continue;
-            addRenderableWidget(Button.builder(Component.translatable("game.minopp.card.suit." + suit.name().toLowerCase(), "")
+            addRenderableWidget(Button.builder(Component.translatable("game.minopp.card.suit." + suit.name().toLowerCase(java.util.Locale.ROOT), "")
                             .withStyle(s -> s.withColor(suit.color)), e -> {
                 C2SPlayCardPacket.Client.sendPlayCardC2S(gamePos, player, handCard, suit, shout);
                 onClose();

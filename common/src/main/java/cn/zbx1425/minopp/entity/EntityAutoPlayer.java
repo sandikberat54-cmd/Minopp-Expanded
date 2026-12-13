@@ -112,7 +112,7 @@ public class EntityAutoPlayer extends LivingEntity {
                     for (int dy = -1; dy <= 1; dy++) {
                         BlockPos tobeTablePos = blockPosition().offset(dx, 0, dz);
                         BlockState tobeTableState = level().getBlockState(tobeTablePos);
-                        if (tobeTableState.is(Mino.BLOCK_MINO_TABLE.get())) {
+                        if (BlockMinoTable.isTable(tobeTableState)) {
                             BlockPos corePos = BlockMinoTable.getCore(tobeTableState, tobeTablePos);
                             BlockEntity blockEntity = level().getBlockEntity(corePos);
                             if (blockEntity instanceof BlockEntityMinoTable tableEntity) {

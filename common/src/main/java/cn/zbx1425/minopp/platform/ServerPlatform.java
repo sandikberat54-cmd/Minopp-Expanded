@@ -22,7 +22,7 @@ public class ServerPlatform {
     }
 
     @ExpectPlatform
-    public static <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BlockEntitySupplier<T> supplier, Block block) {
+    public static <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BlockEntitySupplier<T> supplier, Block... blocks) {
         throw new AssertionError();
     }
 

@@ -116,7 +116,7 @@ public class GameOverlayLayer {
         drawStringWithBackdrop(guiGraphics, font, Component.translatable("gui.minopp.play.game_active").append(" © Zbx1425"), x, y, 0xFF7090FF);
         y += font.lineHeight;
         if (currentPlayer.equals(cardPlayer)) {
-            drawStringWithBackdrop(guiGraphics, font, Component.translatable("gui.minopp.play." + tableEntity.game.currentPlayerPhase.name().toLowerCase()), x, y,
+            drawStringWithBackdrop(guiGraphics, font, Component.translatable("gui.minopp.play." + tableEntity.game.currentPlayerPhase.name().toLowerCase(java.util.Locale.ROOT)), x, y,
                     (System.currentTimeMillis() % 400 < 200) ? 0xFFFFFFFF : 0xFFFFFF00);
         } else {
             drawStringWithBackdrop(guiGraphics, font, Component.translatable("gui.minopp.play.turn_other", currentPlayer.name), x, y, 0xFFAAAAAA);
@@ -140,7 +140,7 @@ public class GameOverlayLayer {
         MutableComponent topCardInfo = Component.translatable("gui.minopp.play.top_card", tableEntity.game.topCard.getDisplayName().getString());
         if (tableEntity.game.topCard.suit == Card.Suit.WILD) {
             topCardInfo.append(", ").append(Component.translatable("gui.minopp.play.top_card_wild_color",
-                    Component.translatable("game.minopp.card.suit." + tableEntity.game.topCard.getEquivSuit().name().toLowerCase())));
+                    Component.translatable("game.minopp.card.suit." + tableEntity.game.topCard.getEquivSuit().name().toLowerCase(java.util.Locale.ROOT))));
         }
         drawStringWithBackdrop(guiGraphics, font, topCardInfo, x, y, 0xFFFFFFDD);
         y += font.lineHeight * 2;
@@ -168,7 +168,7 @@ public class GameOverlayLayer {
         if (Minecraft.getInstance().hitResult.getType() == HitResult.Type.BLOCK) {
             BlockPos hitPos = ((BlockHitResult) Minecraft.getInstance().hitResult).getBlockPos();
             BlockState hitState = Minecraft.getInstance().level.getBlockState(hitPos);
-            if (hitState.is(Mino.BLOCK_MINO_TABLE.get())) {
+            if (cn.zbx1425.minopp.block.BlockMinoTable.isTable(hitState)) {
                 boolean isPass = BlockMinoTable.Client.isCursorHittingPile();
                 if (currentPlayer.equals(cardPlayer) && !(Minecraft.getInstance().screen instanceof SwapHandSelectionScreen)) {
                     Component cursorMessage = switch (tableEntity.game.currentPlayerPhase) {

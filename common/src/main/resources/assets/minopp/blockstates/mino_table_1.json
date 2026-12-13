@@ -1,0 +1,24 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "part": "x_less_z_less"
+      },
+      "apply": {
+        "model": "minopp:block/mino_table_corner",
+        "y": 0,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "part": "x_less_z_less"
+      },
+      "apply": {
+        "model": "minopp:block/mino_table_corner",
+        "y": 180,
+        "uvlock": true
+      }
+    }
+  ]
+}

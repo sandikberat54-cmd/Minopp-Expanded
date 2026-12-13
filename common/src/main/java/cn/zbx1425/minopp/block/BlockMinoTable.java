@@ -52,10 +52,23 @@ public class BlockMinoTable extends Block implements EntityBlock {
 
     public static final EnumProperty<TablePartType> PART = EnumProperty.create("part", TablePartType.class);
 
-    public BlockMinoTable() {
+    /** Table side length in blocks (3 original, 2 and 1 added by Kiyamet). */
+    public final int size;
+
+    public BlockMinoTable(int size) {
         super(BlockBehaviour.Properties.of()
                 .strength(2.0F)
                 .noOcclusion());
+        this.size = size;
+    }
+
+    public static boolean isTable(BlockState state) {
+        return state.getBlock() instanceof BlockMinoTable;
+    }
+
+    /** Parts of this table: offsets below size. */
+    private java.util.List<TablePartType> parts() {
+        return java.util.Arrays.stream(TablePartType.values()).filter(p -> p.xOff < size && p.zOff < size).toList();
     }
 
     @Override
@@ -147,7 +160,7 @@ public class BlockMinoTable extends Block implements EntityBlock {
             ClientLevel level = Minecraft.getInstance().level;
             if (hitResult.getType() == HitResult.Type.BLOCK) {
                 BlockPos potentialTablePos = ((BlockHitResult)hitResult).getBlockPos();
-                if (level.getBlockState(potentialTablePos).is(Mino.BLOCK_MINO_TABLE.get())) {
+                if (isTable(level.getBlockState(potentialTablePos))) {
                     return BlockMinoTable.getCore(level.getBlockState(potentialTablePos), potentialTablePos);
                 }
             }
@@ -175,7 +188,9 @@ public class BlockMinoTable extends Block implements EntityBlock {
 public static AABB getPileAabb(BlockEntityMinoTable tableEntity) {
     if (tableEntity.game == null) return new AABB(0, 0, 0, 0, 0, 0);
     float deckHeight = (float) Math.ceil(tableEntity.game.deck.size() / 5f) * (1f / 48f) * 0.4f;
-    return AABB.ofSize(new Vec3(0.5, 0.94 + deckHeight / 2, 0.5), 0.5, deckHeight, 0.5)
+    Vec3 deck = BlockEntityMinoTable.deckPos(tableEntity.size());
+    float w = BlockEntityMinoTable.deckScale(tableEntity.size());
+    return AABB.ofSize(new Vec3(deck.x, 0.94 + deckHeight / 2, deck.z), w, deckHeight, w)
             .expandTowards(0, 0.02, 0);
 }
 
@@ -185,8 +200,7 @@ public static AABB getPileAabb(BlockEntityMinoTable tableEntity) {
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         BlockPos firstPartPos = blockPlaceContext.getClickedPos();
         Level level = blockPlaceContext.getLevel();
-        for (int i = 0; i < 9; i++) {
-            TablePartType part = TablePartType.values()[i];
+        for (TablePartType part : parts()) {
             BlockPos thisPartPos = firstPartPos.offset(part.xOff, 0, part.zOff);
             boolean isPlaceable = level.getBlockState(thisPartPos).canBeReplaced(blockPlaceContext)
                     && level.getWorldBorder().isWithinBounds(thisPartPos);
@@ -199,8 +213,8 @@ public static AABB getPileAabb(BlockEntityMinoTable tableEntity) {
     public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
         super.setPlacedBy(level, blockPos, blockState, livingEntity, itemStack);
         if (!level.isClientSide) {
-            for (int i = 1; i < 9; i++) {
-                TablePartType thisPart = TablePartType.values()[i];
+            for (TablePartType thisPart : parts()) {
+                if (thisPart == TablePartType.X_LESS_Z_LESS) continue;
                 BlockPos thisPartPos = blockPos.offset(thisPart.xOff, 0, thisPart.zOff);
                 level.setBlock(thisPartPos, this.defaultBlockState().setValue(PART, thisPart), Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE);
             }
@@ -210,8 +224,7 @@ public static AABB getPileAabb(BlockEntityMinoTable tableEntity) {
     @Override
     public @NotNull BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         BlockPos firstPartPos = getCore(blockState, blockPos);
-        for (int i = 0; i < 9; i++) {
-            TablePartType thisPart = TablePartType.values()[i];
+        for (TablePartType thisPart : parts()) {
             BlockPos thisPartPos = firstPartPos.offset(thisPart.xOff, 0, thisPart.zOff);
             if (!levelAccessor.getBlockState(thisPartPos).is(this)) {
                 return Blocks.AIR.defaultBlockState();
@@ -224,8 +237,7 @@ public static AABB getPileAabb(BlockEntityMinoTable tableEntity) {
     public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
         if (!level.isClientSide && player.isCreative()) {
             BlockPos firstPartPos = getCore(blockState, blockPos);
-            for (int i = 0; i < 9; i++) {
-                TablePartType thisPart = TablePartType.values()[i];
+            for (TablePartType thisPart : parts()) {
                 BlockPos thisPartPos = firstPartPos.offset(thisPart.xOff, 0, thisPart.zOff);
                 level.setBlock(thisPartPos, Blocks.AIR.defaultBlockState(),
                         Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS);
@@ -235,7 +247,7 @@ public static AABB getPileAabb(BlockEntityMinoTable tableEntity) {
     }
 
     public static BlockPos getCore(BlockState blockState, BlockPos blockPos) {
-        if (!blockState.is(Mino.BLOCK_MINO_TABLE.get())) return blockPos;
+        if (!isTable(blockState)) return blockPos;
         TablePartType part = blockState.getValue(PART);
         return blockPos.offset(-part.xOff, 0, -part.zOff);
     }
@@ -272,7 +284,7 @@ public enum TablePartType implements StringRepresentable {
 
     @Override
     public @NotNull String getSerializedName() {
-        return this.name().toLowerCase();
+        return this.name().toLowerCase(java.util.Locale.ROOT);
     }
 }
 

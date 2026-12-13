@@ -64,7 +64,7 @@ public class MinoCommand {
                             context.getSource().sendFailure(Component.literal("Requirement: Hold an item"));
                             return 0;
                         }
-                        if (!player.getBlockStateOn().is(Mino.BLOCK_MINO_TABLE.get())) {
+                        if (!cn.zbx1425.minopp.block.BlockMinoTable.isTable(player.getBlockStateOn())) {
                             context.getSource().sendFailure(Component.literal("Requirement: Stand on a table"));
                             return 0;
                         }
@@ -83,7 +83,7 @@ public class MinoCommand {
                         .then(Commands.argument("demo", BoolArgumentType.bool())
                         .executes(context -> {
                             ServerPlayer player = context.getSource().getPlayerOrException();
-                            if (!player.getBlockStateOn().is(Mino.BLOCK_MINO_TABLE.get())) {
+                            if (!cn.zbx1425.minopp.block.BlockMinoTable.isTable(player.getBlockStateOn())) {
                                 context.getSource().sendFailure(Component.literal("Requirement: Stand on a table"));
                                 return 0;
                             }

@@ -153,11 +153,11 @@ public class SwapHandSelectionScreen extends Screen {
                                 int fromCount = fromP != null ? fromP.hand.size() : 5;
                                 int toCount = toP != null ? toP.hand.size() : 5;
                                 BlockEntityMinoTable.activeAnimations.add(new BlockEntityMinoTable.HandSwapAnimation(
-                                        BlockEntityMinoTable.getSeatLocalPos(fromDir),
-                                        BlockEntityMinoTable.getSeatLocalPos(toDir), fromCount));
+                                        tableEntity.getSeatLocalPos(fromDir),
+                                        tableEntity.getSeatLocalPos(toDir), fromCount));
                                 BlockEntityMinoTable.activeAnimations.add(new BlockEntityMinoTable.HandSwapAnimation(
-                                        BlockEntityMinoTable.getSeatLocalPos(toDir),
-                                        BlockEntityMinoTable.getSeatLocalPos(fromDir), toCount));
+                                        tableEntity.getSeatLocalPos(toDir),
+                                        tableEntity.getSeatLocalPos(fromDir), toCount));
                             }
                             C2SPlayCardPacket.Client.sendSwapHandC2S(gamePos, player, handCard, null, shout,
                                     target.uuid);
